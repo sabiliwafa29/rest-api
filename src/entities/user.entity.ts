@@ -1,0 +1,38 @@
+import {
+    Entity,
+    Column,
+    PrimaryGeneratedColumn,
+    CreateDateColumn,
+    UpdateDateColumn,
+    OneToMany,
+} from 'typeorm';
+import { Exclude } from 'class-transformer';
+import { Post } from './post.entity';
+
+@Entity('users')
+export class User {
+    @PrimaryGeneratedColumn()
+    id: number;
+
+    @Column({ unique: true })
+    email: string;
+
+    @Column()
+    username: string;
+
+    @Column()
+    @Exclude()
+    password: string;
+
+    @Column({ nullable: true })
+    fullName: string;
+
+    @CreateDateColumn()
+    createdAt: Date;
+
+    @UpdateDateColumn()
+    updatedAt: Date;
+
+    @OneToMany(() => Post, (post) => post.user)
+    posts: Post[];
+}

@@ -1,0 +1,24 @@
+import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class RegisterDto {
+    @ApiProperty({ example: 'john@example.com' })
+    @IsEmail()
+    @IsNotEmpty()
+    email: string;
+
+    @ApiProperty({ example: 'john_doe' })
+    @IsString()
+    @IsNotEmpty()
+    username: string;
+
+    @ApiProperty({ example: 'password123', minimum: 6 })
+    @IsString()
+    @IsNotEmpty()
+    @MinLength(6)
+    password: string;
+
+    @ApiProperty({ example: 'John Doe', required: false })
+    @IsString()
+    fullName?: string;
+}
