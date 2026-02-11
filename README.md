@@ -1,440 +1,239 @@
 # REST API with NestJS - MySQL & JWT Authentication
 
-Sebuah aplikasi REST API sederhana yang dibangun dengan NestJS, TypeScript, MySQL database, dan JWT authentication.
+Simple REST API menggunakan NestJS, TypeScript, MySQL, dan JWT Authentication.
 
-## 📋 Table of Contents
+## Fitur
 
-- [Fitur](#fitur)
-- [Arsitektur & Design Pattern](#arsitektur--design-pattern)
-- [Prerequisites](#prerequisites)
-- [Instalasi](#instalasi)
-- [Konfigurasi](#konfigurasi)
-- [Menjalankan Aplikasi](#menjalankan-aplikasi)
-- [Testing](#testing)
-- [Dokumentasi API](#dokumentasi-api)
-- [Struktur Database](#struktur-database)
-- [Endpoint API](#endpoint-api)
+- ✅ CRUD Users & Posts (relasi One-to-Many)
+- ✅ MySQL Database dengan TypeORM
+- ✅ JWT Authentication
+- ✅ E2E Testing untuk authentication
+- ✅ Swagger API Documentation
+- ✅ Input Validation
 
-## ✨ Fitur
+## Tech Stack
 
-- ✅ **2 CRUD Operations yang Saling Berkaitan**: Users dan Posts (One-to-Many relationship)
-- ✅ **MySQL Database**: Menggunakan TypeORM untuk database management
-- ✅ **JWT Authentication**: Secure authentication menggunakan JSON Web Tokens
-- ✅ **E2E Testing**: Comprehensive testing untuk authentication dan API endpoints
-- ✅ **Swagger Documentation**: API documentation otomatis dengan Swagger UI
-- ✅ **Input Validation**: Validasi input menggunakan class-validator
-- ✅ **Error Handling**: Proper error handling and HTTP status codes
+- **Framework**: NestJS + TypeScript
+- **Database**: MySQL + TypeORM
+- **Authentication**: JWT + Passport
+- **Validation**: class-validator
+- **Documentation**: Swagger/OpenAPI
+- **Testing**: Jest + Supertest
 
-## 🏗️ Arsitektur & Design Pattern
+## Quick Start
 
-### **Modular/Layered Architecture Pattern**
+### 1. Prerequisites
+- Node.js v16+
+- MySQL v5.7+
 
-Aplikasi ini menggunakan **Modular Layered Architecture** pattern yang merupakan best practice dalam NestJS development. Berikut alasan mengapa pattern ini dipilih:
-
-#### **1. Module-Based Organization** 📦
-
-Setiap feature (Users, Posts, Auth) dipisahkan menjadi module yang independen:
-
-```
-src/
-├── auth/           # Authentication module
-├── users/          # Users module
-├── posts/          # Posts module
-├── entities/       # Database entities (shared)
-└── main.ts         # Application entry point
-```
-
-**Keuntungan:**
-- **Separation of Concerns**: Setiap module memiliki tanggung jawab yang jelas
-- **Scalability**: Mudah menambahkan feature baru tanpa mengubah code yang ada
-- **Reusability**: Module dapat di-reuse atau di-import ke module lain
-- **Team Collaboration**: Tim dapat bekerja pada module yang berbeda tanpa konflik
-
-#### **2. Layered Architecture** 🏢
-
-Setiap module mengikuti struktur layer yang konsisten:
-
-```
-module/
-├── dto/                # Data Transfer Objects (Validation layer)
-├── entities/           # Database models (Data layer)
-├── module.controller.ts # Controller layer (Presentation)
-├── module.service.ts   # Service layer (Business logic)
-└── module.module.ts    # Module definition
-```
-
-**Layer Responsibilities:**
-
-1. **Controller Layer (`*.controller.ts`)**
-   - Menerima HTTP requests
-   - Validasi input menggunakan DTOs
-   - Mengembalikan HTTP responses
-   - Tidak mengandung business logic
-
-2. **Service Layer (`*.service.ts`)**
-   - Mengandung semua business logic
-   - Berinteraksi dengan database melalui repositories
-   - Dapat di-inject ke layer lain (testable)
-
-3. **Data Transfer Objects (`dto/`)**
-   - Validasi input data
-   - Type safety
-   - Documentation (Swagger)
-
-4. **Entities (`entities/`)**
-   - Database schema definition
-   - Relationships antar tables
-   - TypeORM decorators
-
-**Keuntungan:**
-- **Maintainability**: Code mudah dipahami dan di-maintain
-- **Testability**: Setiap layer dapat ditest secara terpisah
-- **Clear Dependencies**: Dependency flow yang jelas (Controller → Service → Repository)
-- **Single Responsibility**: Setiap layer punya satu tanggung jawab
-
-#### **3. Dependency Injection** 💉
-
-NestJS menggunakan Dependency Injection pattern untuk mengelola dependencies:
-
-```typescript
-@Injectable()
-export class PostsService {
-  constructor(
-    @InjectRepository(Post)
-    private postsRepository: Repository<Post>,
-  ) {}
-}
-```
-
-**Keuntungan:**
-- **Loose Coupling**: Components tidak bergantung langsung satu sama lain
-- **Easy Testing**: Mudah untuk mock dependencies dalam unit tests
-- **Flexibility**: Mudah mengganti implementation tanpa mengubah consuming code
-
-#### **4. Repository Pattern** 🗄️
-
-Menggunakan TypeORM Repository pattern untuk database operations:
-
-```typescript
-@InjectRepository(User)
-private usersRepository: Repository<User>
-```
-
-**Keuntungan:**
-- **Abstraction**: Business logic tidak perlu tahu detail database operations
-- **Consistency**: Operasi database yang konsisten
-- **Type Safety**: TypeScript types untuk query results
-
-#### **5. Guard Pattern untuk Authorization** 🔐
-
-Menggunakan Guards untuk protect routes yang memerlukan authentication:
-
-```typescript
-@UseGuards(JwtAuthGuard)
-@Controller('posts')
-export class PostsController { }
-```
-
-**Keuntungan:**
-- **Reusable**: Guard dapat digunakan di multiple endpoints
-- **Declarative**: Mudah dibaca dan dipahami
-- **Centralized**: Authentication logic terpusat
-
-### **Why This Pattern?** 🤔
-
-1. **Industry Standard**: Pattern ini adalah best practice yang digunakan di enterprise applications
-2. **Framework Support**: NestJS dirancang khusus untuk pattern ini
-3. **Scalable**: Mudah untuk scale aplikasi dari small ke large projects
-4. **Developer Experience**: Struktur yang familiar untuk developers yang datang dari Angular/Spring Boot
-5. **Maintainable**: Code organization yang jelas membuat maintenance lebih mudah
-6. **Testable**: Architecture memudahkan untuk menulis unit dan integration tests
-
-## 📦 Prerequisites
-
-- Node.js (v16 atau lebih tinggi)
-- MySQL (v5.7 atau lebih tinggi)
-- npm atau yarn
-
-## 🚀 Instalasi
-
-1. Clone repository ini:
-```bash
-git clone <repository-url>
-cd rest-api
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-## ⚙️ Konfigurasi
-
-1. Buat database MySQL:
+### 2. Setup Database
 ```sql
 CREATE DATABASE rest_api_db;
 ```
 
-2. Copy file `.env.example` menjadi `.env`:
+### 3. Install & Configure
 ```bash
-copy .env.example .env
+npm install
+cp .env.example .env
+# Edit .env dengan MySQL credentials anda
 ```
 
-3. Update konfigurasi di file `.env`:
+### 4. Run
+```bash
+npm run start:dev
+```
+
+Aplikasi berjalan di `http://localhost:3000`  
+Swagger docs: `http://localhost:3000/api/docs`
+
+## Environment Variables
+
 ```env
-# Database Configuration
 DB_HOST=localhost
 DB_PORT=3306
 DB_USERNAME=root
 DB_PASSWORD=your_password
 DB_NAME=rest_api_db
 
-# JWT Configuration
-JWT_SECRET=your-secret-key-change-this-in-production
+JWT_SECRET=your-secret-key
 JWT_EXPIRES_IN=1d
 
-# Application Configuration
 PORT=3000
-NODE_ENV=development
 ```
 
-## 🏃 Menjalankan Aplikasi
+## API Endpoints
 
-### Development Mode
+### Authentication (Public)
+```
+POST /auth/register - Register user
+POST /auth/login    - Login user
+```
+
+### Users (Protected)
+```
+GET    /users     - Get all users
+GET    /users/me  - Get current user
+GET    /users/:id - Get user by ID
+PATCH  /users/:id - Update user
+DELETE /users/:id - Delete user
+```
+
+### Posts (Protected)
+```
+POST   /posts          - Create post
+GET    /posts          - Get all posts
+GET    /posts/user/:id - Get posts by user
+GET    /posts/:id      - Get post by ID
+PATCH  /posts/:id      - Update post (owner only)
+DELETE /posts/:id      - Delete post (owner only)
+```
+
+## Testing
+
 ```bash
-npm run start:dev
+npm run test:e2e              # Run all E2E tests
+npm run test:e2e -- auth      # Run auth tests only
+npm run test                  # Run unit tests
 ```
 
-### Production Mode
-```bash
-npm run build
-npm run start:prod
+## Dokumentasi API
+
+### 1. Swagger UI (Recommended)
+Buka `http://localhost:3000/api/docs`
+- Interactive documentation
+- Try endpoints langsung
+- Auto token management
+
+### 2. Postman Collection
+Import `postman_collection.json` dengan environment:
+- `base_url`: http://localhost:3000
+- Tokens auto-saved setelah login/register
+
+## Arsitektur Pattern: Modular/Layered Architecture
+
+### Struktur Project
+```
+src/
+├── auth/       # Authentication module
+├── users/      # Users CRUD module
+├── posts/      # Posts CRUD module
+├── entities/   # Database entities
+└── main.ts     # Entry point
 ```
 
-Aplikasi akan berjalan di `http://localhost:3000`
-
-## 🧪 Testing
-
-### Unit Tests
-```bash
-npm run test
+### Layer Pattern
+```
+Controller → Service → Repository → Database
 ```
 
-### E2E Tests
-```bash
-npm run test:e2e
-```
+### Kenapa Pattern Ini?
 
-### Test Coverage
-```bash
-npm run test:cov
-```
+**1. Modular Organization**
+- Setiap feature dalam module terpisah
+- Easy to scale dan maintain
+- Clear separation of concerns
 
-### E2E Test untuk JWT Authentication
-```bash
-npm run test:e2e -- auth.e2e-spec
-```
+**2. Layered Structure**
+- **Controller**: Handle HTTP requests
+- **Service**: Business logic
+- **Repository**: Database operations
+- **Entity**: Database schema
 
-## 📚 Dokumentasi API
+**3. Dependency Injection**
+- Loose coupling antar components
+- Easy testing dengan mocks
+- Reusable services
 
-Setelah menjalankan aplikasi, akses Swagger documentation di:
-```
-http://localhost:3000/api/docs
-```
+**4. Keuntungan**
+- ✅ Scalable - mudah tambah feature baru
+- ✅ Maintainable - code terorganisir rapi
+- ✅ Testable - tiap layer bisa ditest terpisah
+- ✅ Industry standard - best practice NestJS
 
-Swagger UI menyediakan:
-- Interactive API documentation
-- Try out endpoints langsung dari browser
-- Request/Response schemas
-- Authentication testing
-
-### Dokumentasi Postman
-
-Import collection `postman_collection.json` ke Postman untuk testing API.
-
-## 🗄️ Struktur Database
+## Database Schema
 
 ### Users Table
-```sql
-CREATE TABLE users (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  email VARCHAR(255) UNIQUE NOT NULL,
-  username VARCHAR(255) NOT NULL,
-  password VARCHAR(255) NOT NULL,
-  fullName VARCHAR(255),
-  createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+```
+id, email (unique), username, password (hashed), 
+fullName, createdAt, updatedAt
 ```
 
 ### Posts Table
-```sql
-CREATE TABLE posts (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  title VARCHAR(255) NOT NULL,
-  content TEXT NOT NULL,
-  isPublished BOOLEAN DEFAULT TRUE,
-  userId INT NOT NULL,
-  createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
-);
+```
+id, title, content, isPublished, userId (FK),
+createdAt, updatedAt
 ```
 
-### Relationship
-- **One-to-Many**: Satu User dapat memiliki banyak Posts
-- **Cascade Delete**: Jika User dihapus, semua Posts miliknya akan dihapus
+**Relasi**: One User → Many Posts (cascade delete)
 
-## 🔌 Endpoint API
+## Security
 
-### Authentication
+- ✅ Password hashing dengan bcrypt
+- ✅ JWT token authentication
+- ✅ Input validation
+- ✅ Owner-only authorization untuk posts
+- ✅ SQL injection prevention (TypeORM)
+- ✅ CORS enabled
 
-#### Register
-```http
-POST /auth/register
-Content-Type: application/json
+## Example Usage
 
-{
-  "email": "john@example.com",
-  "username": "john_doe",
-  "password": "password123",
-  "fullName": "John Doe"
-}
+### 1. Register & Get Token
+```bash
+curl -X POST http://localhost:3000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "username": "user123",
+    "password": "password123",
+    "fullName": "User Name"
+  }'
 ```
-
-#### Login
-```http
-POST /auth/login
-Content-Type: application/json
-
-{
-  "email": "john@example.com",
-  "password": "password123"
-}
 
 Response:
+```json
 {
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "user": {
-    "id": 1,
-    "email": "john@example.com",
-    "username": "john_doe",
-    "fullName": "John Doe"
-  }
+  "access_token": "eyJhbGciOiJIUz...",
+  "user": { "id": 1, "email": "user@example.com", ... }
 }
 ```
 
-### Users (Protected - Requires JWT Token)
-
-#### Get All Users
-```http
-GET /users
-Authorization: Bearer <access_token>
+### 2. Use Token untuk Protected Route
+```bash
+curl -X GET http://localhost:3000/users/me \
+  -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-#### Get Current User
-```http
-GET /users/me
-Authorization: Bearer <access_token>
+### 3. Create Post
+```bash
+curl -X POST http://localhost:3000/posts \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "My Post",
+    "content": "Post content here",
+    "isPublished": true
+  }'
 ```
 
-#### Get User by ID
-```http
-GET /users/:id
-Authorization: Bearer <access_token>
+## Commands
+
+```bash
+npm run start:dev    # Development mode
+npm run build        # Build production
+npm run start:prod   # Production mode
+npm run test:e2e     # E2E tests
+npm run test         # Unit tests
+npm run test:cov     # Test coverage
 ```
 
-#### Update User
-```http
-PATCH /users/:id
-Authorization: Bearer <access_token>
-Content-Type: application/json
+## File Penting
 
-{
-  "fullName": "John Doe Updated"
-}
-```
+- `SETUP_GUIDE.md` - Detailed setup & testing guide
+- `PROJECT_SUMMARY.md` - Completion checklist
+- `ARCHITECTURE.md` - Visual architecture diagrams
+- `postman_collection.json` - Postman API collection
+- `database-setup.sql` - Database setup script
 
-#### Delete User
-```http
-DELETE /users/:id
-Authorization: Bearer <access_token>
-```
-
-### Posts (Protected - Requires JWT Token)
-
-#### Create Post
-```http
-POST /posts
-Authorization: Bearer <access_token>
-Content-Type: application/json
-
-{
-  "title": "My First Post",
-  "content": "This is the content of my first post.",
-  "isPublished": true
-}
-```
-
-#### Get All Posts
-```http
-GET /posts
-Authorization: Bearer <access_token>
-```
-
-#### Get Posts by User
-```http
-GET /posts/user/:userId
-Authorization: Bearer <access_token>
-```
-
-#### Get Post by ID
-```http
-GET /posts/:id
-Authorization: Bearer <access_token>
-```
-
-#### Update Post (Only owner can update)
-```http
-PATCH /posts/:id
-Authorization: Bearer <access_token>
-Content-Type: application/json
-
-{
-  "title": "Updated Title",
-  "content": "Updated content"
-}
-```
-
-#### Delete Post (Only owner can delete)
-```http
-DELETE /posts/:id
-Authorization: Bearer <access_token>
-```
-
-## 🔐 Security Features
-
-1. **Password Hashing**: Passwords di-hash menggunakan bcrypt
-2. **JWT Authentication**: Secure token-based authentication
-3. **Input Validation**: Semua input divalidasi menggunakan class-validator
-4. **CORS Enabled**: Cross-Origin Resource Sharing support
-5. **Authorization**: Users hanya bisa update/delete posts milik mereka sendiri
-
-## 🛠️ Tech Stack
-
-- **Framework**: NestJS
-- **Language**: TypeScript
-- **Database**: MySQL
-- **ORM**: TypeORM
-- **Authentication**: JWT (JSON Web Tokens)
-- **Validation**: class-validator & class-transformer
-- **Documentation**: Swagger/OpenAPI
-- **Testing**: Jest & Supertest
-
-## 📝 License
+## License
 
 MIT
-
-## 👨‍💻 Author
-
-Your Name
